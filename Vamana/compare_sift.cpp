@@ -138,8 +138,8 @@ int main(int argc, char** argv) {
     }
 
     fvecs_t base, queries;
-    if (!read_fvecs("sift/sift_base.fvecs", points_limit, base) ||
-        !read_fvecs("sift/sift_query.fvecs", queries_limit, queries) ||
+    if (!read_fvecs("siftsmall/siftsmall_base.fvecs", points_limit, base) ||
+        !read_fvecs("siftsmall/siftsmall_query.fvecs", queries_limit, queries) ||
         base.dimensions != queries.dimensions || base.count < k) {
         std::cerr << "Could not read compatible SIFT fvecs data from the current directory.\n";
         return 1;
