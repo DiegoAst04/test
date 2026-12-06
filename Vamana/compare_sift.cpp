@@ -1,5 +1,5 @@
 #include <usearch/index_dense.hpp>
-#include <usearch/vamana.hpp>
+#include "vamana.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -89,18 +89,26 @@ struct stats_t {
     double recall = 0;
 };
 
+static void show_vamana_progress(std::size_t pass, std::size_t completed, std::size_t total, void*) {
+    std::size_t step = (total + 9) / 10;
+    if (completed == total || completed % step == 0)
+        std::cout << "Vamana pass " << pass << ": " << (100 * completed / total) << "%\r" << std::flush;
+}
+
 static stats_t run_vamana(fvecs_t const& base, fvecs_t const& queries, std::size_t k,
                           std::vector<std::vector<std::size_t>> const& ground_truth) {
     unum::usearch::vamana_config_t config;
     config.max_degree = 32;
     config.expansion_build = 64;
     config.expansion_search = 64;
-    config.alpha = 1.2;
+    config.theta_degrees = 60.0;
+    config.progress = show_vamana_progress;
     unum::usearch::vamana_index_t index;
 
     std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
     if (!index.build(base.values.data(), base.count, base.dimensions, config))
         throw std::runtime_error("Vamana build failed");
+    std::cout << "Vamana build complete.       \n";
     std::chrono::steady_clock::time_point built = std::chrono::steady_clock::now();
 
     std::size_t hits = 0;
